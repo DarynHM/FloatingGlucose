@@ -89,28 +89,13 @@ namespace FloatingGlucose
         [DllImportAttribute("user32.dll")]
         public static extern bool ReleaseCapture();
 
-        private void setScaling(float scale)
-        {
-            if ((float)scale == 1.0)
-            {
-                return;
-            }
-            var ratio = new SizeF(scale, scale);
-            this.Scale(ratio);
-            //this is a hack. Scale() doesn't change font sizes
-            // as this is a simple form with only labels, set new font sizes for these controls
-            // based on the scaling factor used above
-            var controls = this.Controls.OfType<Label>().ToList();
-            controls.ForEach(x =>
-            {
-                x.Font = new Font(x.Font.Name, x.Font.SizeInPoints * scale);
-            });
-        }
-
         public FloatingGlucose()
         {
             InitializeComponent();
             this.StartPosition = FormStartPosition.Manual;
+
+            // size the window around the text before positioning it
+            this.InitDisplay();
 
             // check if the saved bounds are nonzero and visible on any screen
             if (FormSettings.Default.WindowPosition != Rectangle.Empty &&
@@ -139,14 +124,9 @@ namespace FloatingGlucose
 
         private void setFormSize()
         {
-            // The window only shows the glucose value and the trend arrow.
-            // Size it to fit the widest value we expect, so the window doesn't
-            // jump around as the value changes. Uses the label's own (possibly scaled) font.
-            var sample = Default.GlucoseUnits == "mmol" ? "88.8 ⇈" : "888 ⇈";
-            var text = TextRenderer.MeasureText(sample, this.lblGlucoseValue.Font);
-            var pad = (int)(this.lblGlucoseValue.Font.Height * 0.5);
-
-            this.ClientSize = new Size(text.Width + pad * 2, text.Height + pad);
+            // The window hugs the value and arrow; GUI scaling sets how big they are
+            this.displayScale = ClampScale(Default.GuiScalingRatio);
+            this.RefreshDisplay();
         }
 
         [DllImport("gdi32.dll")]
@@ -156,7 +136,7 @@ namespace FloatingGlucose
         {
             base.OnResize(e);
             //draws round corners
-            var radius = Math.Max(8, this.Height / 3);
+            var radius = Math.Max(6, this.Height / 3);
             var hrgn = CreateRoundRectRgn(0, 0, this.Width + 1, this.Height + 1, radius, radius);
             this.Region = Region.FromHrgn(hrgn);
             DeleteObject(hrgn);
@@ -197,7 +177,7 @@ namespace FloatingGlucose
             var manager = SoundAlarm.Instance;
             manager.StopAlarm();
 
-            this.lblGlucoseValue.Text = "N/A";
+            this.GlucoseText = "N/A";
             this.setLabelsColor(ColorNeutral);
             this.setTrayText("FloatingGlucose: no data");
             if (ex != null && Default.EnableExceptionLoggingToStderr)
@@ -220,7 +200,7 @@ namespace FloatingGlucose
 
         private void setLabelsColor(Color color)
         {
-            this.lblGlucoseValue.ForeColor = color;
+            this.SetDisplayColor(color);
         }
 
         private void setTrayText(string text)
@@ -284,7 +264,7 @@ namespace FloatingGlucose
                     var isWarning = glucoseDate <= warningTime;
                     if (isUrgent || isWarning)
                     {
-                        this.lblGlucoseValue.Text = "Stale";
+                        this.GlucoseText = "Stale";
                         this.setTrayText($"Stale data, last reading {glucoseDate.ToTimeAgo()}");
 
                         alarmManger.PlayStaleAlarm();
@@ -300,18 +280,18 @@ namespace FloatingGlucose
                 if (endpoint.PluginHandlesFormatting)
                 {
                     var result = endpoint.HandleFormatting();
-                    this.lblGlucoseValue.Text = result[0];
+                    this.GlucoseText = result[0];
                     this.setTrayText(result[3]);
                 }
                 else
                 {
                     //mgdl values are always reported in whole numbers
-                    this.lblGlucoseValue.Text = Default.GlucoseUnits == "mmol" ?
+                    this.GlucoseText = Default.GlucoseUnits == "mmol" ?
                         $"{data.Glucose:N1} {arrow}" : $"{data.Glucose:N0} {arrow}";
 
                     // The window only shows value + arrow; delta and age go in the tray tooltip
                     var units = Default.GlucoseUnits == "mmol" ? "mmol/L" : "mg/dL";
-                    this.setTrayText($"{this.lblGlucoseValue.Text}  {data.FormattedDelta()} {units}, {glucoseDate.ToTimeAgo()}");
+                    this.setTrayText($"{this.GlucoseText}  {data.FormattedDelta()} {units}, {glucoseDate.ToTimeAgo()}");
 
                     var status = GlucoseMath.GetGlucoseAlarmStatus((decimal)data.Glucose);
 
@@ -419,18 +399,6 @@ namespace FloatingGlucose
             WriteDebug("End Trying to refresh data");
         }
 
-        private void setChildrenOnMouseDown()
-        {
-            var controls = this.Controls.OfType<Label>().ToList();
-            controls.ForEach(x =>
-            {
-                x.MouseDown += (asender, ev) =>
-                {
-                    this.OnMouseDown(ev);
-                };
-            });
-        }
-
         private static void SystemEvents_SessionSwitch(object sender, SessionSwitchEventArgs e)
         {
             var manager = SoundAlarm.Instance;
@@ -509,11 +477,6 @@ namespace FloatingGlucose
             this.notifyIcon1.Icon = Properties.Resources.noun_335372_cc_v2;
             SystemEvents.SessionSwitch += SystemEvents_SessionSwitch;
 
-            // Manual scaling for now with values from config file
-            // how to figure out the dpi:
-            // this.CreateGraphics().DpiX > 96
-            setScaling(Default.GuiScalingRatio);
-            setChildrenOnMouseDown();
 
             notifyIcon1.BalloonTipClosed += (asender, ev) =>
             {

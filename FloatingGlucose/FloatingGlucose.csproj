@@ -156,6 +156,9 @@
     <Compile Include="FloatingGlucose.Designer.cs">
       <DependentUpon>FloatingGlucose.cs</DependentUpon>
     </Compile>
+    <Compile Include="FloatingGlucose.Display.cs">
+      <DependentUpon>FloatingGlucose.cs</DependentUpon>
+    </Compile>
     <Compile Include="FormGlucoseSettings.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -232,6 +235,12 @@
   <ItemGroup>
     <Content Include="noun_335372_cc_v2.ico" />
     <Content Include="README_attributions.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <EmbeddedResource Include="Fonts\AtkinsonHyperlegible-Bold.ttf">
+      <LogicalName>FloatingGlucose.Fonts.AtkinsonHyperlegible-Bold.ttf</LogicalName>
+    </EmbeddedResource>
+    <Content Include="Fonts\AtkinsonHyperlegible-OFL.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <None Include="Resources\noun_335372_cc_v2.ico" />

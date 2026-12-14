@@ -29,7 +29,6 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            this.lblGlucoseValue = new System.Windows.Forms.Label();
             this.notifyIcon1 = new System.Windows.Forms.NotifyIcon(this.components);
             this.contextMenuStrip1 = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.showApplicationToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -44,20 +43,6 @@
             this.quitToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.contextMenuStrip1.SuspendLayout();
             this.SuspendLayout();
-            // 
-            // lblGlucoseValue
-            // 
-            this.lblGlucoseValue.BackColor = System.Drawing.Color.Transparent;
-            this.lblGlucoseValue.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblGlucoseValue.Font = new System.Drawing.Font("Segoe UI Semibold", 26F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblGlucoseValue.ForeColor = System.Drawing.Color.Gainsboro;
-            this.lblGlucoseValue.Location = new System.Drawing.Point(0, 0);
-            this.lblGlucoseValue.Name = "lblGlucoseValue";
-            this.lblGlucoseValue.Size = new System.Drawing.Size(150, 56);
-            this.lblGlucoseValue.TabIndex = 2;
-            this.lblGlucoseValue.Text = "N/A";
-            this.lblGlucoseValue.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            this.lblGlucoseValue.UseMnemonic = false;
             // 
             // notifyIcon1
             // 
@@ -160,7 +145,6 @@
             this.BackColor = System.Drawing.Color.Black;
             this.ClientSize = new System.Drawing.Size(150, 56);
             this.ContextMenuStrip = this.contextMenuStrip1;
-            this.Controls.Add(this.lblGlucoseValue);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Name = "FloatingGlucose";
             this.Opacity = 0.85D;
@@ -177,7 +161,6 @@
         }
 
         #endregion
-        private System.Windows.Forms.Label lblGlucoseValue;
         private System.Windows.Forms.NotifyIcon notifyIcon1;
         private System.Windows.Forms.ContextMenuStrip contextMenuStrip1;
         private System.Windows.Forms.ToolStripMenuItem showApplicationToolStripMenuItem;
