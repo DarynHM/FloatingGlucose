@@ -19,7 +19,7 @@ namespace FloatingGlucose
         private const float BaseFontSizePt = 26f;
         private const float MinScale = 0.3f;
         private const float MaxScale = 10f;
-        private const string FontResourceName = "FloatingGlucose.Fonts.AtkinsonHyperlegible-Bold.ttf";
+        private const string FontResourceName = "FloatingGlucose.Fonts.MonaspaceNeonFrozen-SemiBold.ttf";
 
         private string glucoseText = "N/A";
         private Color glucoseColor = Color.Gainsboro;
@@ -100,7 +100,8 @@ namespace FloatingGlucose
             {
                 displayFamily = new FontFamily("Segoe UI");
             }
-            displayStyle = displayFamily.IsStyleAvailable(FontStyle.Bold) ? FontStyle.Bold : FontStyle.Regular;
+            // The bundled file is already the SemiBold weight, so use its own face rather than a synthesized bold
+            displayStyle = displayFamily.IsStyleAvailable(FontStyle.Regular) ? FontStyle.Regular : FontStyle.Bold;
         }
 
         private void SetDisplayColor(Color color)

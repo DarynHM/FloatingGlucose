@@ -237,10 +237,10 @@
     <Content Include="README_attributions.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <EmbeddedResource Include="Fonts\AtkinsonHyperlegible-Bold.ttf">
-      <LogicalName>FloatingGlucose.Fonts.AtkinsonHyperlegible-Bold.ttf</LogicalName>
+    <EmbeddedResource Include="Fonts\MonaspaceNeonFrozen-SemiBold.ttf">
+      <LogicalName>FloatingGlucose.Fonts.MonaspaceNeonFrozen-SemiBold.ttf</LogicalName>
     </EmbeddedResource>
-    <Content Include="Fonts\AtkinsonHyperlegible-OFL.txt">
+    <Content Include="Fonts\Monaspace-OFL.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <None Include="Resources\noun_335372_cc_v2.ico" />

@@ -12,7 +12,7 @@ This application uses alarms as defined by the nightscout foundation's remote-cg
 please see https://github.com/nightscout/cgm-remote-monitor/tree/master/static/audio
 
 Font:
-The glucose value is drawn with Atkinson Hyperlegible Bold, Copyright 2020 Braille Institute of America, Inc.
-It is licensed under the SIL Open Font License, Version 1.1; see Fonts\AtkinsonHyperlegible-OFL.txt
+The glucose value is drawn with Monaspace Neon (Frozen, SemiBold), Copyright (c) 2023 GitHub.
+It is licensed under the SIL Open Font License, Version 1.1; see Fonts\Monaspace-OFL.txt
 or https://openfontlicense.org. The font is embedded in FloatingGlucose.exe.
-Source: https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegible
+Source: https://github.com/githubnext/monaspace
