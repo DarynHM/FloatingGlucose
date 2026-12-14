@@ -63,6 +63,9 @@ namespace FloatingGlucose
             this.numRefreshInterval.Value = Default.RefreshIntervalInSeconds;
             this.chkEnableExceptions.Checked = Default.EnableExceptionLoggingToStderr;
             this.chkEnableRAWGlucose.Checked = Default.EnableRawGlucoseDisplay;
+            this.chkAlwaysOnTop.Checked = Default.AlwaysOnTop;
+            this.chkClickThrough.Checked = Default.ClickThrough;
+            this.chkLockPosition.Checked = Default.LockPosition;
 
             this.chkDisableSoundOnWorkstationLock.Checked = Default.DisableSoundAlarmsOnWorkstationLock;
             this.txtBackColor.Text = Default.BackgroundColorHex;
@@ -246,6 +249,9 @@ namespace FloatingGlucose
 
             Default.DisableSoundAlarmsOnWorkstationLock = this.chkDisableSoundOnWorkstationLock.Checked;
             Default.EnableRawGlucoseDisplay = this.chkEnableRAWGlucose.Checked;
+            Default.AlwaysOnTop = this.chkAlwaysOnTop.Checked;
+            Default.ClickThrough = this.chkClickThrough.Checked;
+            Default.LockPosition = this.chkLockPosition.Checked;
 
             Default.BackgroundColorHex = this.txtBackColor.Text;
             Default.BackgroundImage = this.txtBackImage.Text;
