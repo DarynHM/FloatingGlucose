@@ -82,6 +82,9 @@
             this.chkDisableSoundOnWorkstationLock = new System.Windows.Forms.CheckBox();
             this.label16 = new System.Windows.Forms.Label();
             this.chkEnableRAWGlucose = new System.Windows.Forms.CheckBox();
+            this.chkAlwaysOnTop = new System.Windows.Forms.CheckBox();
+            this.chkClickThrough = new System.Windows.Forms.CheckBox();
+            this.chkLockPosition = new System.Windows.Forms.CheckBox();
             this.label10 = new System.Windows.Forms.Label();
             this.numScaling = new System.Windows.Forms.NumericUpDown();
             this.chkEnableExceptions = new System.Windows.Forms.CheckBox();
@@ -709,6 +712,9 @@
             this.groupBox2.Controls.Add(this.label8);
             this.groupBox2.Controls.Add(this.numRefreshInterval);
             this.groupBox2.Controls.Add(this.label7);
+            this.groupBox2.Controls.Add(this.chkAlwaysOnTop);
+            this.groupBox2.Controls.Add(this.chkClickThrough);
+            this.groupBox2.Controls.Add(this.chkLockPosition);
             this.groupBox2.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.groupBox2.Location = new System.Drawing.Point(26, 15);
             this.groupBox2.Margin = new System.Windows.Forms.Padding(2);
@@ -863,6 +869,36 @@
             this.chkEnableRAWGlucose.Size = new System.Drawing.Size(15, 14);
             this.chkEnableRAWGlucose.TabIndex = 13;
             this.chkEnableRAWGlucose.UseVisualStyleBackColor = true;
+            //
+            // chkAlwaysOnTop
+            //
+            this.chkAlwaysOnTop.AutoSize = true;
+            this.chkAlwaysOnTop.Location = new System.Drawing.Point(31, 322);
+            this.chkAlwaysOnTop.Margin = new System.Windows.Forms.Padding(2);
+            this.chkAlwaysOnTop.Name = "chkAlwaysOnTop";
+            this.chkAlwaysOnTop.TabIndex = 30;
+            this.chkAlwaysOnTop.Text = "Always show on top of other windows";
+            this.chkAlwaysOnTop.UseVisualStyleBackColor = true;
+            //
+            // chkClickThrough
+            //
+            this.chkClickThrough.AutoSize = true;
+            this.chkClickThrough.Location = new System.Drawing.Point(31, 350);
+            this.chkClickThrough.Margin = new System.Windows.Forms.Padding(2);
+            this.chkClickThrough.Name = "chkClickThrough";
+            this.chkClickThrough.TabIndex = 31;
+            this.chkClickThrough.Text = "Click-through (use the tray icon menu to reach settings)";
+            this.chkClickThrough.UseVisualStyleBackColor = true;
+            //
+            // chkLockPosition
+            //
+            this.chkLockPosition.AutoSize = true;
+            this.chkLockPosition.Location = new System.Drawing.Point(31, 378);
+            this.chkLockPosition.Margin = new System.Windows.Forms.Padding(2);
+            this.chkLockPosition.Name = "chkLockPosition";
+            this.chkLockPosition.TabIndex = 32;
+            this.chkLockPosition.Text = "Lock window position";
+            this.chkLockPosition.UseVisualStyleBackColor = true;
             // 
             // label10
             // 
@@ -1057,6 +1093,9 @@
         private System.Windows.Forms.Label label9;
         private System.Windows.Forms.NumericUpDown numScaling;
         private System.Windows.Forms.CheckBox chkEnableRAWGlucose;
+        private System.Windows.Forms.CheckBox chkAlwaysOnTop;
+        private System.Windows.Forms.CheckBox chkClickThrough;
+        private System.Windows.Forms.CheckBox chkLockPosition;
         private System.Windows.Forms.Label label10;
         private System.Windows.Forms.Label label11;
         private System.Windows.Forms.NumericUpDown numStaleUrgent;

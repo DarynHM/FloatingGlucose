@@ -131,32 +131,63 @@ namespace FloatingGlucose
             //this.Region = System.Drawing.Region.FromHrgn(CreateRoundRectRgn(Width, Height, Width, Height, 20, 20));
         }
 
+        // Status colours for the glucose value
+        private static readonly Color ColorNormal = Color.FromArgb(110, 220, 140);
+        private static readonly Color ColorWarning = Color.FromArgb(250, 204, 21);
+        private static readonly Color ColorUrgent = Color.FromArgb(248, 90, 90);
+        private static readonly Color ColorNeutral = Color.Gainsboro;
+
         private void setFormSize()
         {
-            // This is a nasty and ugly hack. It adjusts the size of the main form
-            // Based on predicted max widths of it's contained elements
-            // This must be set dynamically because the font sizes might change
-            // if the scaling factor changes
-            // Also is used the labels own font size to determine the widths
-            // So the formula doesn't have to be updated if the label fonts are changed
-            // during design-time.
+            // The window only shows the glucose value and the trend arrow.
+            // Size it to fit the widest value we expect, so the window doesn't
+            // jump around as the value changes. Uses the label's own (possibly scaled) font.
+            var sample = Default.GlucoseUnits == "mmol" ? "88.8 ⇈" : "888 ⇈";
+            var text = TextRenderer.MeasureText(sample, this.lblGlucoseValue.Font);
+            var pad = (int)(this.lblGlucoseValue.Font.Height * 0.5);
 
-            var rawbg = TextRenderer.MeasureText("999.0", this.lblRawBG.Font);
-            var rawbgdiff = TextRenderer.MeasureText("+999.0", this.lblRawDelta.Font);
+            this.ClientSize = new Size(text.Width + pad * 2, text.Height + pad);
+        }
 
-            var bg = TextRenderer.MeasureText("999.0 ⇈", this.lblGlucoseValue.Font);
-            var diff = TextRenderer.MeasureText("+999.0", this.lblDelta.Font);
-            var update = TextRenderer.MeasureText("59 minutes ago", this.lblLastUpdate.Font);
+        [DllImport("gdi32.dll")]
+        private static extern bool DeleteObject(IntPtr hObject);
 
-            float size = new[] { bg.Width, diff.Width, update.Width }.Max() * 1.09F;
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            //draws round corners
+            var radius = Math.Max(8, this.Height / 3);
+            var hrgn = CreateRoundRectRgn(0, 0, this.Width + 1, this.Height + 1, radius, radius);
+            this.Region = Region.FromHrgn(hrgn);
+            DeleteObject(hrgn);
+        }
 
-            //raw glucose will not always be displayed
-            if (Default.EnableRawGlucoseDisplay)
+        //
+        // Window behaviour settings: always on top, click-through and position lock
+        //
+        private const int WS_EX_TRANSPARENT = 0x20;
+
+        private const int WS_EX_LAYERED = 0x80000;
+
+        protected override CreateParams CreateParams
+        {
+            get
             {
-                size += Math.Max(rawbg.Width, rawbgdiff.Width);
+                var cp = base.CreateParams;
+                if (Default.ClickThrough)
+                {
+                    // Layered + transparent makes mouse clicks pass through to the windows below
+                    cp.ExStyle |= WS_EX_LAYERED | WS_EX_TRANSPARENT;
+                }
+                return cp;
             }
+        }
 
-            this.Width = (int)Math.Ceiling(size);
+        private void ApplyWindowOptions()
+        {
+            this.TopMost = Default.AlwaysOnTop;
+            // re-applies CreateParams, which picks up the click-through setting
+            this.UpdateStyles();
         }
 
         private void SetErrorState(Exception ex = null)
@@ -166,12 +197,9 @@ namespace FloatingGlucose
             var manager = SoundAlarm.Instance;
             manager.StopAlarm();
 
-            this.lblRawBG.Text = "0";
-            this.lblRawDelta.Text = "-";
-
-            this.lblGlucoseValue.Text =
-            this.lblDelta.Text =
-            this.lblLastUpdate.Text = "N/A";
+            this.lblGlucoseValue.Text = "N/A";
+            this.setLabelsColor(ColorNeutral);
+            this.setTrayText("FloatingGlucose: no data");
             if (ex != null && Default.EnableExceptionLoggingToStderr)
             {
                 if (AppShared.isDebuggingBuild)
@@ -193,7 +221,15 @@ namespace FloatingGlucose
         private void setLabelsColor(Color color)
         {
             this.lblGlucoseValue.ForeColor = color;
-            //this.lblClickToCloseApp.ForeColor = color;
+        }
+
+        private void setTrayText(string text)
+        {
+            // NotifyIcon.Text throws if longer than 63 characters
+            if (this.notifyIcon1 != null)
+            {
+                this.notifyIcon1.Text = text.Length > 63 ? text.Substring(0, 63) : text;
+            }
         }
 
         //
@@ -237,8 +273,6 @@ namespace FloatingGlucose
 
                 var glucoseDate = data.LocalDate;
 
-                this.lblLastUpdate.Text = glucoseDate.ToTimeAgo();
-
                 //
                 // even if we have glucose data, don't display them if it's considered stale
                 //
@@ -251,19 +285,11 @@ namespace FloatingGlucose
                     if (isUrgent || isWarning)
                     {
                         this.lblGlucoseValue.Text = "Stale";
-                        this.lblDelta.Text = "data";
-                        this.notifyIcon1.Text = "Stale data";
+                        this.setTrayText($"Stale data, last reading {glucoseDate.ToTimeAgo()}");
 
                         alarmManger.PlayStaleAlarm();
 
-                        if (isUrgent)
-                        {
-                            setLabelsColor(Color.Red);
-                        }
-                        else
-                        {
-                            setLabelsColor(Color.Yellow);
-                        }
+                        setLabelsColor(isUrgent ? ColorUrgent : ColorWarning);
                         WriteDebug("Refreshed, but got stale data");
                         return;
                     }
@@ -275,9 +301,7 @@ namespace FloatingGlucose
                 {
                     var result = endpoint.HandleFormatting();
                     this.lblGlucoseValue.Text = result[0];
-                    this.lblLastUpdate.Text = result[1];
-                    this.lblDelta.Text = result[2];
-                    this.notifyIcon1.Text = result[3];
+                    this.setTrayText(result[3]);
                 }
                 else
                 {
@@ -285,15 +309,11 @@ namespace FloatingGlucose
                     this.lblGlucoseValue.Text = Default.GlucoseUnits == "mmol" ?
                         $"{data.Glucose:N1} {arrow}" : $"{data.Glucose:N0} {arrow}";
 
-                    this.notifyIcon1.Text = "BG: " + this.lblGlucoseValue.Text;
+                    // The window only shows value + arrow; delta and age go in the tray tooltip
+                    var units = Default.GlucoseUnits == "mmol" ? "mmol/L" : "mg/dL";
+                    this.setTrayText($"{this.lblGlucoseValue.Text}  {data.FormattedDelta()} {units}, {glucoseDate.ToTimeAgo()}");
+
                     var status = GlucoseMath.GetGlucoseAlarmStatus((decimal)data.Glucose);
-
-                    this.lblDelta.Text = data.FormattedDelta() + " " + (Default.GlucoseUnits == "mmol" ? "mmol/L" : "mg/dL");
-
-                    if (Default.EnableRawGlucoseDisplay)
-                    {
-                        this.lblRawBG.Text = $"{data.RawGlucose:N1}";
-                    }
 
                     this.SetSuccessState();
 
@@ -301,13 +321,13 @@ namespace FloatingGlucose
                     {
                         case GlucoseAlarmStatusEnum.UrgentHigh:
                         case GlucoseAlarmStatusEnum.UrgentLow:
-                            setLabelsColor(Color.Red);
+                            setLabelsColor(ColorUrgent);
                             alarmManger.PlayGlucoseAlarm();
                             break;
 
                         case GlucoseAlarmStatusEnum.Low:
                         case GlucoseAlarmStatusEnum.High:
-                            setLabelsColor(Color.Yellow);
+                            setLabelsColor(ColorWarning);
                             alarmManger.PlayGlucoseAlarm();
                             break;
 
@@ -315,11 +335,9 @@ namespace FloatingGlucose
                         case GlucoseAlarmStatusEnum.Normal:
                         default:
                             alarmManger.StopAlarm();
-                            setLabelsColor(Color.Green);
+                            setLabelsColor(ColorNormal);
                             break;
                     }
-
-                    //this.BackgroundImage = this.renderGlucoseChart(Color.Black, Color.DarkCyan);
                 }
             }
             catch (FileNotFoundException ex)
@@ -397,27 +415,6 @@ namespace FloatingGlucose
                  this.showErrorMessage(msg);
                  Application.Exit();
              }*/
-
-            try
-            {
-                if (Default.EnableRawGlucoseDisplay && data != null)
-                {
-                    this.lblRawDelta.Text = data.FormattedRawDelta();
-                }
-            }
-            catch (InvalidJsonDataException)
-            {
-                // No data available.
-                // This can happen even if raw glucose is enabled
-                // as it required two data points to be available
-                this.lblRawDelta.Text = "-";
-            }
-
-            //these are just for layout tests
-            //this.lblGlucoseValue.Text = "+500.0";
-            //this.lblRawBG.Text = "+489.5";
-            //this.lblRawDelta.Text = "+50.0";
-            //this.lblDelta.Text = "-50.0";
 
             WriteDebug("End Trying to refresh data");
         }
@@ -512,9 +509,6 @@ namespace FloatingGlucose
             this.notifyIcon1.Icon = Properties.Resources.noun_335372_cc_v2;
             SystemEvents.SessionSwitch += SystemEvents_SessionSwitch;
 
-            this.lblRawDelta.Visible =
-            this.lblRawBG.Visible = Default.EnableRawGlucoseDisplay;
-
             // Manual scaling for now with values from config file
             // how to figure out the dpi:
             // this.CreateGraphics().DpiX > 96
@@ -542,6 +536,8 @@ namespace FloatingGlucose
             this.setFormSize();
 
             this.SetOpacity();
+
+            this.ApplyWindowOptions();
 
             this.LoadGlucoseValue();
 
@@ -639,10 +635,10 @@ namespace FloatingGlucose
 
             this.BackColor = Default.BackgroundColorHex.FromHexStringToColor();
             this.setBackgroundImage();
-            this.lblRawDelta.Visible =
-            this.lblRawBG.Visible = Default.EnableRawGlucoseDisplay;
 
             this.SetOpacity();
+
+            this.ApplyWindowOptions();
 
             this.LoadGlucoseValue();
 
@@ -675,7 +671,7 @@ namespace FloatingGlucose
         {
             //This enables dragging the floating window around the screen
             base.OnMouseDown(e);
-            if (e.Button == MouseButtons.Left)
+            if (e.Button == MouseButtons.Left && !Default.LockPosition)
             {
                 ReleaseCapture();
                 SendMessage(Handle, WM_NCLBUTTONDOWN, HT_CAPTION, 0);

@@ -30,7 +30,6 @@
         {
             this.components = new System.ComponentModel.Container();
             this.lblGlucoseValue = new System.Windows.Forms.Label();
-            this.lblLastUpdate = new System.Windows.Forms.Label();
             this.notifyIcon1 = new System.Windows.Forms.NotifyIcon(this.components);
             this.contextMenuStrip1 = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.showApplicationToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -43,38 +42,22 @@
             this.reloadToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.settingsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.quitToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.lblDelta = new System.Windows.Forms.Label();
-            this.lblRawBG = new System.Windows.Forms.Label();
-            this.lblRawDelta = new System.Windows.Forms.Label();
             this.contextMenuStrip1.SuspendLayout();
             this.SuspendLayout();
             // 
             // lblGlucoseValue
             // 
-            this.lblGlucoseValue.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblGlucoseValue.AutoSize = true;
             this.lblGlucoseValue.BackColor = System.Drawing.Color.Transparent;
-            this.lblGlucoseValue.Font = new System.Drawing.Font("Microsoft Sans Serif", 28.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblGlucoseValue.ForeColor = System.Drawing.Color.Green;
-            this.lblGlucoseValue.Location = new System.Drawing.Point(35, 9);
+            this.lblGlucoseValue.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblGlucoseValue.Font = new System.Drawing.Font("Segoe UI Semibold", 26F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblGlucoseValue.ForeColor = System.Drawing.Color.Gainsboro;
+            this.lblGlucoseValue.Location = new System.Drawing.Point(0, 0);
             this.lblGlucoseValue.Name = "lblGlucoseValue";
-            this.lblGlucoseValue.Size = new System.Drawing.Size(104, 55);
+            this.lblGlucoseValue.Size = new System.Drawing.Size(150, 56);
             this.lblGlucoseValue.TabIndex = 2;
             this.lblGlucoseValue.Text = "N/A";
-            // 
-            // lblLastUpdate
-            // 
-            this.lblLastUpdate.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblLastUpdate.AutoSize = true;
-            this.lblLastUpdate.BackColor = System.Drawing.Color.Transparent;
-            this.lblLastUpdate.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblLastUpdate.ForeColor = System.Drawing.Color.Green;
-            this.lblLastUpdate.Location = new System.Drawing.Point(48, 81);
-            this.lblLastUpdate.Name = "lblLastUpdate";
-            this.lblLastUpdate.Size = new System.Drawing.Size(42, 24);
-            this.lblLastUpdate.TabIndex = 4;
-            this.lblLastUpdate.Text = "N/A";
-            this.lblLastUpdate.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.lblGlucoseValue.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblGlucoseValue.UseMnemonic = false;
             // 
             // notifyIcon1
             // 
@@ -170,57 +153,13 @@
             this.quitToolStripMenuItem.Text = "&Quit";
             this.quitToolStripMenuItem.Click += new System.EventHandler(this.quitToolStripMenuItem_Click);
             // 
-            // lblDelta
-            // 
-            this.lblDelta.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblDelta.AutoSize = true;
-            this.lblDelta.BackColor = System.Drawing.Color.Transparent;
-            this.lblDelta.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblDelta.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(200)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
-            this.lblDelta.Location = new System.Drawing.Point(48, 57);
-            this.lblDelta.Name = "lblDelta";
-            this.lblDelta.Size = new System.Drawing.Size(45, 24);
-            this.lblDelta.TabIndex = 7;
-            this.lblDelta.Text = "N/A";
-            this.lblDelta.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // lblRawBG
-            // 
-            this.lblRawBG.AutoSize = true;
-            this.lblRawBG.BackColor = System.Drawing.Color.Transparent;
-            this.lblRawBG.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblRawBG.ForeColor = System.Drawing.Color.SteelBlue;
-            this.lblRawBG.Location = new System.Drawing.Point(21, 22);
-            this.lblRawBG.Name = "lblRawBG";
-            this.lblRawBG.Size = new System.Drawing.Size(27, 29);
-            this.lblRawBG.TabIndex = 8;
-            this.lblRawBG.Text = "0";
-            this.lblRawBG.Visible = false;
-            // 
-            // lblRawDelta
-            // 
-            this.lblRawDelta.AutoSize = true;
-            this.lblRawDelta.BackColor = System.Drawing.Color.Transparent;
-            this.lblRawDelta.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblRawDelta.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(200)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
-            this.lblRawDelta.Location = new System.Drawing.Point(22, 51);
-            this.lblRawDelta.Name = "lblRawDelta";
-            this.lblRawDelta.Size = new System.Drawing.Size(17, 24);
-            this.lblRawDelta.TabIndex = 9;
-            this.lblRawDelta.Text = "-";
-            this.lblRawDelta.Visible = false;
-            // 
             // FloatingGlucose
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.Black;
-            this.ClientSize = new System.Drawing.Size(232, 112);
+            this.ClientSize = new System.Drawing.Size(150, 56);
             this.ContextMenuStrip = this.contextMenuStrip1;
-            this.Controls.Add(this.lblRawDelta);
-            this.Controls.Add(this.lblRawBG);
-            this.Controls.Add(this.lblDelta);
-            this.Controls.Add(this.lblLastUpdate);
             this.Controls.Add(this.lblGlucoseValue);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Name = "FloatingGlucose";
@@ -239,15 +178,11 @@
 
         #endregion
         private System.Windows.Forms.Label lblGlucoseValue;
-        private System.Windows.Forms.Label lblDelta;
-        private System.Windows.Forms.Label lblLastUpdate;
         private System.Windows.Forms.NotifyIcon notifyIcon1;
         private System.Windows.Forms.ContextMenuStrip contextMenuStrip1;
         private System.Windows.Forms.ToolStripMenuItem showApplicationToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem settingsToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem quitToolStripMenuItem;
-        private System.Windows.Forms.Label lblRawBG;
-        private System.Windows.Forms.Label lblRawDelta;
         private System.Windows.Forms.ToolStripMenuItem postponeAlarmsToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem postponeFor30MinutesToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem postponeFor90MinutesToolStripMenuItem;
