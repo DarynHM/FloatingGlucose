@@ -26,11 +26,18 @@ namespace FloatingGlucose
         private const string StartupRegistryKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private const string StartupValueName = "FloatingGlucose";
 
+        private static string StartupCommand => $"\"{Application.ExecutablePath}\"";
+
+        // the Start with Windows state shown when the dialog was opened
+        private bool startWithWindowsShown;
+
+        // True only if the startup entry launches this copy of the program
         private static bool IsStartWithWindowsEnabled()
         {
             using (var key = Registry.CurrentUser.OpenSubKey(StartupRegistryKey))
             {
-                return key?.GetValue(StartupValueName) != null;
+                var command = key?.GetValue(StartupValueName) as string;
+                return string.Equals(command?.Trim(), StartupCommand, StringComparison.OrdinalIgnoreCase);
             }
         }
 
@@ -40,7 +47,7 @@ namespace FloatingGlucose
             {
                 if (enabled)
                 {
-                    key.SetValue(StartupValueName, $"\"{Application.ExecutablePath}\"");
+                    key.SetValue(StartupValueName, StartupCommand);
                 }
                 else if (key.GetValue(StartupValueName) != null)
                 {
@@ -85,15 +92,17 @@ namespace FloatingGlucose
             this.btnUnitsMGDL.Checked = Default.GlucoseUnits == "mgdl";
 
             //advanced settings
-            this.numScaling.Value = (decimal)Default.GuiScalingRatio;
+            // older settings files may hold a scale outside the allowed range
+            this.numScaling.Value = Math.Max(this.numScaling.Minimum,
+                Math.Min(this.numScaling.Maximum, (decimal)Default.GuiScalingRatio));
             this.numOpacity.Value = Default.GuiOpacity;
             this.numRefreshInterval.Value = Default.RefreshIntervalInSeconds;
             this.chkEnableExceptions.Checked = Default.EnableExceptionLoggingToStderr;
-            this.chkEnableRAWGlucose.Checked = Default.EnableRawGlucoseDisplay;
             this.chkAlwaysOnTop.Checked = Default.AlwaysOnTop;
             this.chkClickThrough.Checked = Default.ClickThrough;
             this.chkLockPosition.Checked = Default.LockPosition;
-            this.chkStartWithWindows.Checked = IsStartWithWindowsEnabled();
+            this.startWithWindowsShown = IsStartWithWindowsEnabled();
+            this.chkStartWithWindows.Checked = this.startWithWindowsShown;
 
             this.chkDisableSoundOnWorkstationLock.Checked = Default.DisableSoundAlarmsOnWorkstationLock;
             this.txtBackColor.Text = Default.BackgroundColorHex;
@@ -276,20 +285,9 @@ namespace FloatingGlucose
             Default.EnableExceptionLoggingToStderr = this.chkEnableExceptions.Checked;
 
             Default.DisableSoundAlarmsOnWorkstationLock = this.chkDisableSoundOnWorkstationLock.Checked;
-            Default.EnableRawGlucoseDisplay = this.chkEnableRAWGlucose.Checked;
             Default.AlwaysOnTop = this.chkAlwaysOnTop.Checked;
             Default.ClickThrough = this.chkClickThrough.Checked;
             Default.LockPosition = this.chkLockPosition.Checked;
-
-            try
-            {
-                SetStartWithWindows(this.chkStartWithWindows.Checked);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Could not change the Start with Windows setting: {ex.Message}",
-                    AppShared.AppName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
 
             Default.BackgroundColorHex = this.txtBackColor.Text;
             Default.BackgroundImage = this.txtBackImage.Text;
@@ -321,6 +319,22 @@ namespace FloatingGlucose
 
             //only save if validation succeeded.
             Default.Save();
+
+            // Only touch the startup entry when the user changed the checkbox, so saving
+            // from another copy of the program doesn't silently take over the entry.
+            if (this.chkStartWithWindows.Checked != this.startWithWindowsShown)
+            {
+                try
+                {
+                    SetStartWithWindows(this.chkStartWithWindows.Checked);
+                    this.startWithWindowsShown = this.chkStartWithWindows.Checked;
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Could not change the Start with Windows setting: {ex.Message}",
+                        AppShared.AppName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
 
             if (!this.chkEnableSoundAlarms.Checked)
             {

@@ -1,6 +1,7 @@
 ﻿using FloatingGlucose.Classes;
 using System;
 using System.Linq;
+using System.Threading;
 using System.Windows.Forms;
 
 namespace FloatingGlucose
@@ -12,6 +13,20 @@ namespace FloatingGlucose
         /// </summary>
         [STAThread]
         private static void Main()
+        {
+            // Only one copy per Windows session: a second launch (for example from both the
+            // installer's Startup shortcut and the Start with Windows setting) exits quietly.
+            using (var instance = new Mutex(true, @"Local\FloatingGlucose.SingleInstance", out var isFirstInstance))
+            {
+                if (!isFirstInstance)
+                {
+                    return;
+                }
+                Run();
+            }
+        }
+
+        private static void Run()
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);

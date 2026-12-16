@@ -17,13 +17,16 @@ namespace FloatingGlucose
     public partial class FloatingGlucose
     {
         private const float BaseFontSizePt = 26f;
-        private const float MinScale = 0.3f;
+        // Below this the text is hard to read and the box too small to grab
+        // (keep in step with numScaling.Minimum in the settings dialog)
+        private const float MinScale = 0.6f;
         private const float MaxScale = 10f;
         private const string FontResourceName = "FloatingGlucose.Fonts.MonaspaceNeonFrozen-SemiBold.ttf";
 
         private string glucoseText = "N/A";
         private Color glucoseColor = Color.Gainsboro;
         private float displayScale = 1f;
+        private int windowDpi;
         private DisplayLayout layout;
 
         private static FontFamily displayFamily;
@@ -119,7 +122,25 @@ namespace FloatingGlucose
             this.BuildLayout();
             if (this.ClientSize != this.layout.Size)
             {
+                // Grow or shrink towards the screen edge the window is closest to, so a box
+                // parked in a right-hand corner doesn't run off the screen when the text gets wider.
+                var old = this.Bounds;
                 this.ClientSize = this.layout.Size;
+                var area = Screen.FromRectangle(old).WorkingArea;
+                var left = old.Left;
+                var top = old.Top;
+                if (old.Left + old.Width / 2 > area.Left + area.Width / 2)
+                {
+                    left = old.Right - this.Width;
+                }
+                if (old.Top + old.Height / 2 > area.Top + area.Height / 2)
+                {
+                    top = old.Bottom - this.Height;
+                }
+                // and never leave the screen
+                left = Math.Max(area.Left, Math.Min(left, area.Right - this.Width));
+                top = Math.Max(area.Top, Math.Min(top, area.Bottom - this.Height));
+                this.Location = new Point(left, top);
             }
             this.Invalidate();
         }
@@ -143,7 +164,8 @@ namespace FloatingGlucose
 
         private void BuildLayout()
         {
-            var em = BaseFontSizePt * this.displayScale * this.DeviceDpi / 72f;
+            var dpi = this.windowDpi > 0 ? this.windowDpi : this.DeviceDpi;
+            var em = BaseFontSizePt * this.displayScale * dpi / 72f;
             var format = StringFormat.GenericTypographic;
 
             // Split "6.5 ↗" into the value and the trend symbol
@@ -257,6 +279,34 @@ namespace FloatingGlucose
             path.AddPolygon(points);
         }
 
+        //
+        // DPI: the app is per-monitor DPI aware, so the text is rebuilt whenever the window
+        // lands on a monitor with a different scaling factor.
+        //
+        private const int WM_DPICHANGED = 0x02E0;
+
+        [DllImport("user32.dll")]
+        private static extern uint GetDpiForWindow(IntPtr hwnd);
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            try
+            {
+                // Windows 10 1607 and later
+                this.windowDpi = (int)GetDpiForWindow(this.Handle);
+            }
+            catch (EntryPointNotFoundException)
+            {
+                this.windowDpi = 0;
+            }
+            // InitDisplay builds the first layout if the handle is created before it runs
+            if (displayFamily != null)
+            {
+                this.RefreshDisplay();
+            }
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
@@ -299,7 +349,8 @@ namespace FloatingGlucose
         private int HitTestEdges(Point screenPoint)
         {
             var p = this.PointToClient(screenPoint);
-            var grip = Math.Max(5, Math.Min(10, this.Height / 5));
+            // Edges are a fifth of the smaller side (3-10px), so the middle always stays draggable
+            var grip = Math.Max(3, Math.Min(10, Math.Min(this.Width, this.Height) / 5));
             var left = p.X < grip;
             var right = p.X >= this.Width - grip;
             var top = p.Y < grip;
@@ -363,6 +414,13 @@ namespace FloatingGlucose
                         m.Result = (IntPtr)1;
                         return;
                     }
+
+                case WM_DPICHANGED:
+                    base.WndProc(ref m);
+                    // the new DPI is in the low word of wParam (x and y are always equal)
+                    this.windowDpi = m.WParam.ToInt32() & 0xFFFF;
+                    this.RefreshDisplay();
+                    return;
 
                 case WM_EXITSIZEMOVE:
                     if (this.displayScale != this.sizingStartScale)

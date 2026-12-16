@@ -29,9 +29,8 @@ namespace FloatingGlucose
         {
             get
             {
-                // With raw glucose display we need to have two
-                // data points to calculate raw glucose diff
-                var count = Default.EnableRawGlucoseDisplay ? 2 : 1;
+                // Raw glucose is no longer displayed, so one data point is enough
+                var count = 1;
                 var units = Default.GlucoseUnits;
                 var url = Default.DataPathLocation.TrimEnd('/');
                 var username = Default.UserName;
@@ -110,7 +109,7 @@ namespace FloatingGlucose
             {
                 //position at bottom right per FormSettings.Default
                 var r = Screen.PrimaryScreen.WorkingArea;
-                this.Location = new Point(r.Width - this.Width, r.Height - this.Height);
+                this.Location = new Point(r.Right - this.Width, r.Bottom - this.Height);
             }
             //draws round corners
             //this.Region = System.Drawing.Region.FromHrgn(CreateRoundRectRgn(Width, Height, Width, Height, 20, 20));
