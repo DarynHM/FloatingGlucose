@@ -85,6 +85,7 @@
             this.chkAlwaysOnTop = new System.Windows.Forms.CheckBox();
             this.chkClickThrough = new System.Windows.Forms.CheckBox();
             this.chkLockPosition = new System.Windows.Forms.CheckBox();
+            this.chkStartWithWindows = new System.Windows.Forms.CheckBox();
             this.label10 = new System.Windows.Forms.Label();
             this.numScaling = new System.Windows.Forms.NumericUpDown();
             this.chkEnableExceptions = new System.Windows.Forms.CheckBox();
@@ -715,6 +716,7 @@
             this.groupBox2.Controls.Add(this.chkAlwaysOnTop);
             this.groupBox2.Controls.Add(this.chkClickThrough);
             this.groupBox2.Controls.Add(this.chkLockPosition);
+            this.groupBox2.Controls.Add(this.chkStartWithWindows);
             this.groupBox2.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.groupBox2.Location = new System.Drawing.Point(26, 15);
             this.groupBox2.Margin = new System.Windows.Forms.Padding(2);
@@ -899,6 +901,16 @@
             this.chkLockPosition.TabIndex = 32;
             this.chkLockPosition.Text = "Lock window position";
             this.chkLockPosition.UseVisualStyleBackColor = true;
+            //
+            // chkStartWithWindows
+            //
+            this.chkStartWithWindows.AutoSize = true;
+            this.chkStartWithWindows.Location = new System.Drawing.Point(330, 378);
+            this.chkStartWithWindows.Margin = new System.Windows.Forms.Padding(2);
+            this.chkStartWithWindows.Name = "chkStartWithWindows";
+            this.chkStartWithWindows.TabIndex = 33;
+            this.chkStartWithWindows.Text = "Start with Windows";
+            this.chkStartWithWindows.UseVisualStyleBackColor = true;
             // 
             // label10
             // 
@@ -1096,6 +1108,7 @@
         private System.Windows.Forms.CheckBox chkAlwaysOnTop;
         private System.Windows.Forms.CheckBox chkClickThrough;
         private System.Windows.Forms.CheckBox chkLockPosition;
+        private System.Windows.Forms.CheckBox chkStartWithWindows;
         private System.Windows.Forms.Label label10;
         private System.Windows.Forms.Label label11;
         private System.Windows.Forms.NumericUpDown numStaleUrgent;

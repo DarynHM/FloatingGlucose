@@ -2,6 +2,7 @@
 using FloatingGlucose.Classes.DataSources;
 using FloatingGlucose.Classes.Extensions;
 using FloatingGlucose.Classes.Utils;
+using Microsoft.Win32;
 using System;
 using System.Data;
 using System.Diagnostics;
@@ -20,6 +21,32 @@ namespace FloatingGlucose
         public FormGlucoseSettings()
         {
             InitializeComponent();
+        }
+
+        private const string StartupRegistryKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+        private const string StartupValueName = "FloatingGlucose";
+
+        private static bool IsStartWithWindowsEnabled()
+        {
+            using (var key = Registry.CurrentUser.OpenSubKey(StartupRegistryKey))
+            {
+                return key?.GetValue(StartupValueName) != null;
+            }
+        }
+
+        private static void SetStartWithWindows(bool enabled)
+        {
+            using (var key = Registry.CurrentUser.CreateSubKey(StartupRegistryKey))
+            {
+                if (enabled)
+                {
+                    key.SetValue(StartupValueName, $"\"{Application.ExecutablePath}\"");
+                }
+                else if (key.GetValue(StartupValueName) != null)
+                {
+                    key.DeleteValue(StartupValueName);
+                }
+            }
         }
 
         private void updateAlarmSettingsEnabled(bool enabled = true)
@@ -66,6 +93,7 @@ namespace FloatingGlucose
             this.chkAlwaysOnTop.Checked = Default.AlwaysOnTop;
             this.chkClickThrough.Checked = Default.ClickThrough;
             this.chkLockPosition.Checked = Default.LockPosition;
+            this.chkStartWithWindows.Checked = IsStartWithWindowsEnabled();
 
             this.chkDisableSoundOnWorkstationLock.Checked = Default.DisableSoundAlarmsOnWorkstationLock;
             this.txtBackColor.Text = Default.BackgroundColorHex;
@@ -252,6 +280,16 @@ namespace FloatingGlucose
             Default.AlwaysOnTop = this.chkAlwaysOnTop.Checked;
             Default.ClickThrough = this.chkClickThrough.Checked;
             Default.LockPosition = this.chkLockPosition.Checked;
+
+            try
+            {
+                SetStartWithWindows(this.chkStartWithWindows.Checked);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Could not change the Start with Windows setting: {ex.Message}",
+                    AppShared.AppName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
 
             Default.BackgroundColorHex = this.txtBackColor.Text;
             Default.BackgroundImage = this.txtBackImage.Text;
