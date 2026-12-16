@@ -81,11 +81,10 @@
             this.label17 = new System.Windows.Forms.Label();
             this.chkDisableSoundOnWorkstationLock = new System.Windows.Forms.CheckBox();
             this.label16 = new System.Windows.Forms.Label();
-            this.chkEnableRAWGlucose = new System.Windows.Forms.CheckBox();
             this.chkAlwaysOnTop = new System.Windows.Forms.CheckBox();
             this.chkClickThrough = new System.Windows.Forms.CheckBox();
             this.chkLockPosition = new System.Windows.Forms.CheckBox();
-            this.label10 = new System.Windows.Forms.Label();
+            this.chkStartWithWindows = new System.Windows.Forms.CheckBox();
             this.numScaling = new System.Windows.Forms.NumericUpDown();
             this.chkEnableExceptions = new System.Windows.Forms.CheckBox();
             this.label9 = new System.Windows.Forms.Label();
@@ -704,8 +703,6 @@
             this.groupBox2.Controls.Add(this.label17);
             this.groupBox2.Controls.Add(this.chkDisableSoundOnWorkstationLock);
             this.groupBox2.Controls.Add(this.label16);
-            this.groupBox2.Controls.Add(this.chkEnableRAWGlucose);
-            this.groupBox2.Controls.Add(this.label10);
             this.groupBox2.Controls.Add(this.numScaling);
             this.groupBox2.Controls.Add(this.chkEnableExceptions);
             this.groupBox2.Controls.Add(this.label9);
@@ -715,6 +712,7 @@
             this.groupBox2.Controls.Add(this.chkAlwaysOnTop);
             this.groupBox2.Controls.Add(this.chkClickThrough);
             this.groupBox2.Controls.Add(this.chkLockPosition);
+            this.groupBox2.Controls.Add(this.chkStartWithWindows);
             this.groupBox2.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.groupBox2.Location = new System.Drawing.Point(26, 15);
             this.groupBox2.Margin = new System.Windows.Forms.Padding(2);
@@ -860,16 +858,6 @@
             this.label16.TabIndex = 14;
             this.label16.Text = "Temporarily disable sounds when workstation is locked";
             // 
-            // chkEnableRAWGlucose
-            // 
-            this.chkEnableRAWGlucose.AutoSize = true;
-            this.chkEnableRAWGlucose.Location = new System.Drawing.Point(410, 162);
-            this.chkEnableRAWGlucose.Margin = new System.Windows.Forms.Padding(2);
-            this.chkEnableRAWGlucose.Name = "chkEnableRAWGlucose";
-            this.chkEnableRAWGlucose.Size = new System.Drawing.Size(15, 14);
-            this.chkEnableRAWGlucose.TabIndex = 13;
-            this.chkEnableRAWGlucose.UseVisualStyleBackColor = true;
-            //
             // chkAlwaysOnTop
             //
             this.chkAlwaysOnTop.AutoSize = true;
@@ -899,23 +887,32 @@
             this.chkLockPosition.TabIndex = 32;
             this.chkLockPosition.Text = "Lock window position";
             this.chkLockPosition.UseVisualStyleBackColor = true;
-            // 
-            // label10
-            // 
-            this.label10.AutoSize = true;
-            this.label10.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label10.Location = new System.Drawing.Point(28, 160);
-            this.label10.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.label10.Name = "label10";
-            this.label10.Size = new System.Drawing.Size(240, 17);
-            this.label10.TabIndex = 12;
-            this.label10.Text = "Enable display of raw glucose values";
+            //
+            // chkStartWithWindows
+            //
+            this.chkStartWithWindows.AutoSize = true;
+            this.chkStartWithWindows.Location = new System.Drawing.Point(330, 378);
+            this.chkStartWithWindows.Margin = new System.Windows.Forms.Padding(2);
+            this.chkStartWithWindows.Name = "chkStartWithWindows";
+            this.chkStartWithWindows.TabIndex = 33;
+            this.chkStartWithWindows.Text = "Start with Windows";
+            this.chkStartWithWindows.UseVisualStyleBackColor = true;
             // 
             // numScaling
             // 
-            this.numScaling.DecimalPlaces = 1;
+            this.numScaling.DecimalPlaces = 2;
             this.numScaling.Increment = new decimal(new int[] {
             1,
+            0,
+            0,
+            65536});
+            this.numScaling.Maximum = new decimal(new int[] {
+            10,
+            0,
+            0,
+            0});
+            this.numScaling.Minimum = new decimal(new int[] {
+            6,
             0,
             0,
             65536});
@@ -1092,11 +1089,10 @@
         private System.Windows.Forms.CheckBox chkEnableExceptions;
         private System.Windows.Forms.Label label9;
         private System.Windows.Forms.NumericUpDown numScaling;
-        private System.Windows.Forms.CheckBox chkEnableRAWGlucose;
         private System.Windows.Forms.CheckBox chkAlwaysOnTop;
         private System.Windows.Forms.CheckBox chkClickThrough;
         private System.Windows.Forms.CheckBox chkLockPosition;
-        private System.Windows.Forms.Label label10;
+        private System.Windows.Forms.CheckBox chkStartWithWindows;
         private System.Windows.Forms.Label label11;
         private System.Windows.Forms.NumericUpDown numStaleUrgent;
         private System.Windows.Forms.Label label13;
